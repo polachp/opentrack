@@ -1,0 +1,31 @@
+name: Build Windows x64
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            C:\ot\Qt
+            C:\ot\opencv-install
+          key: deps-${{ runner.os }}-${{ hashFiles('build-opentrack.ps1') }}
+
+      - name: Build
+        shell: pwsh
+        run: ./build-opentrack.ps1 -Root C:\ot -Source "$env:GITHUB_WORKSPACE"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opentrack-win-x64-${{ github.sha }}
+          path: C:\ot\opentrack-build\install
+          if-no-files-found: error
