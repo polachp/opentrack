@@ -48,11 +48,20 @@ if (-not $Source) {
     $Source = "$Root\opentrack"
     if (-not (Test-Path $Source)) { git clone --recursive https://github.com/opentrack/opentrack $Source; Check 'clone opentrack' }
 }
+# OpenCV's top-level config may not recognise a newer MSVC and then silently reports "not found",
+# so point CMake straight at the config next to the built libraries.
+$cvCfg = Get-ChildItem "$Root\opencv-install" -Recurse -Filter OpenCVConfig.cmake |
+    Where-Object { $_.DirectoryName -like '*staticlib*' } | Select-Object -First 1
+if (-not $cvCfg) { throw 'static OpenCVConfig.cmake not found' }
+$cvDir = $cvCfg.DirectoryName
+Write-Host "OpenCV_DIR = $cvDir"
+
 # Empty user config: stops opentrack from auto-loading sdk-paths-<user>@... (the CI account name matches one)
 $userCfg = "$Root\userconfig.cmake" -replace '\\','/'
 Set-Content $userCfg '# intentionally empty'
 cmake -G Ninja -S $Source "-DOPENTRACK_USERCONFIG=$userCfg" -B opentrack-build -DCMAKE_BUILD_TYPE=Release `
-    "-DQt6_DIR=$qt\lib\cmake\Qt6" "-DOpenCV_DIR=$Root\opencv-install" "-DONNXRuntime_DIR=$ort"; Check 'configure opentrack'
+    "-DQt6_DIR=$qt\lib\cmake\Qt6" "-DOpenCV_DIR=$cvDir" -DOpenCV_STATIC=ON "-DONNXRuntime_DIR=$ort"; Check 'configure opentrack'
 cmake --build opentrack-build --target install; Check 'build opentrack'
+if (-not (Test-Path 'opentrack-build\install\modules\opentrack-tracker-neuralnet.dll')) { throw 'neuralnet tracker was not built' }
 
 Write-Host "Done: $Root\opentrack-build\install\opentrack.exe"
