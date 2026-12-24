@@ -13,16 +13,26 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - uses: actions/cache@v4
+      - id: deps
+        uses: actions/cache/restore@v5
         with:
           path: |
             C:\ot\Qt
             C:\ot\opencv-install
-          key: deps-${{ runner.os }}-${{ hashFiles('build-opentrack.ps1') }}
+          key: deps-${{ runner.os }}-qt6.10.3-cv4.12.0
 
       - name: Build
         shell: pwsh
         run: ./build-opentrack.ps1 -Root C:\ot -Source "$env:GITHUB_WORKSPACE"
+
+      # saved even when a later step fails, so a retry skips the OpenCV build
+      - if: ${{ !cancelled() && steps.deps.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            C:\ot\Qt
+            C:\ot\opencv-install
+          key: ${{ steps.deps.outputs.cache-primary-key }}
 
       - uses: actions/upload-artifact@v4
         with:

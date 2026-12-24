@@ -48,7 +48,10 @@ if (-not $Source) {
     $Source = "$Root\opentrack"
     if (-not (Test-Path $Source)) { git clone --recursive https://github.com/opentrack/opentrack $Source; Check 'clone opentrack' }
 }
-cmake -G Ninja -S $Source -B opentrack-build -DCMAKE_BUILD_TYPE=Release `
+# Empty user config: stops opentrack from auto-loading sdk-paths-<user>@... (the CI account name matches one)
+$userCfg = "$Root\userconfig.cmake" -replace '\\','/'
+Set-Content $userCfg '# intentionally empty'
+cmake -G Ninja -S $Source "-DOPENTRACK_USERCONFIG=$userCfg" -B opentrack-build -DCMAKE_BUILD_TYPE=Release `
     "-DQt6_DIR=$qt\lib\cmake\Qt6" "-DOpenCV_DIR=$Root\opencv-install" "-DONNXRuntime_DIR=$ort"; Check 'configure opentrack'
 cmake --build opentrack-build --target install; Check 'build opentrack'
 
