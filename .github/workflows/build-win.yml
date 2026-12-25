@@ -19,7 +19,7 @@ jobs:
           path: |
             C:\ot\Qt
             C:\ot\opencv-install
-          key: deps-${{ runner.os }}-qt6.10.3-cv4.12.0-noprotobuf
+          key: deps-${{ runner.os }}-qt6.10.3-cv4.12.0-noprotobuf-noade
 
       - name: Build
         shell: pwsh

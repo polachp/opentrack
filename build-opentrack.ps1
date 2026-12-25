@@ -32,7 +32,7 @@ if (-not (Test-Path "$Root\opencv-install\OpenCVConfig.cmake")) {
     if (-not (Test-Path opencv)) { git clone --depth 1 --branch $CvVer https://github.com/opencv/opencv; Check 'clone opencv' }
     cmake -G Ninja -S opencv -B opencv-build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_INSTALL_PREFIX=$Root\opencv-install" `
         "-DBUILD_LIST=core,imgcodecs,imgproc,video,videoio,calib3d,highgui" `
-        -DBUILD_SHARED_LIBS=OFF -DWITH_PROTOBUF=OFF -DBUILD_WITH_STATIC_CRT=OFF -DBUILD_TESTS=OFF -DBUILD_PERF_TESTS=OFF -DBUILD_EXAMPLES=OFF; Check 'configure opencv'
+        -DBUILD_SHARED_LIBS=OFF -DWITH_PROTOBUF=OFF -DWITH_ADE=OFF -DWITH_QUIRC=OFF -DBUILD_WITH_STATIC_CRT=OFF -DBUILD_TESTS=OFF -DBUILD_PERF_TESTS=OFF -DBUILD_EXAMPLES=OFF; Check 'configure opencv'
     cmake --build opencv-build --target install; Check 'build opencv'
 }
 
